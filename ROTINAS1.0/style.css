@@ -1,0 +1,472 @@
+/* =========================
+   VARIÁVEIS GLOBAIS (THEME)
+   Define cores e padrões do sistema
+========================= */
+:root {
+  --bg: #1e1e1e;              /* Fundo principal */
+  --surface: #252526;        /* Superfícies (cards, áreas) */
+  --surface-2: #2a2a2a;      /* Elementos internos */
+
+  --text: #ffffff;           /* Texto principal */
+  --text-muted: #b3b3b3;     /* Texto secundário */
+
+  --primary: #7d5cff;        /* Cor principal (ações) */
+  --primary-soft: rgba(125, 92, 255, 0.15); /* Destaques suaves */
+
+  --danger: #ff4d67;         /* Ações destrutivas */
+
+  --radius: 16px;            /* Bordas padrão */
+}
+
+/* =========================
+   RESET GLOBAL
+   Remove padrões do navegador
+========================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Segoe UI, sans-serif;
+}
+
+/* =========================
+   BASE DO BODY
+========================= */
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* =========================
+   CONTAINER PRINCIPAL
+========================= */
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+/* =========================
+   HEADER / PAINEL SUPERIOR
+========================= */
+.welcome-card {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+}
+
+/* =========================
+   FORMULÁRIO DE CRIAÇÃO
+========================= */
+.task-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.task-form input {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.task-form button {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primary);
+  color: white;
+  cursor: pointer;
+}
+
+/* =========================
+   BARRA DE BUSCA
+========================= */
+.search-box {
+  margin-bottom: 15px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* =========================
+   FILTROS DE TAREFAS
+========================= */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.filters button {
+  background: var(--surface-2);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.filters button.active {
+  background: var(--primary);
+  color: white;
+}
+
+/* =========================
+   LISTA DE TAREFAS
+========================= */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* =========================
+   CARD DA TAREFA
+========================= */
+.task {
+  background: var(--surface);
+  padding: 14px;
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+  border-left: 4px solid transparent;
+
+  /* Animações suaves de UI */
+  transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+
+  /* Entrada suave */
+  animation: fade .2s ease;
+}
+
+/* Hover visual leve */
+.task:hover {
+  transform: translateY(-2px);
+}
+
+/* Entrada da tarefa */
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================
+   TAREFA SELECIONADA
+========================= */
+.task.selected {
+  box-shadow: 0 0 0 2px var(--primary-soft);
+}
+
+/* =========================
+   ÁREA ESQUERDA DA TAREFA
+========================= */
+.task-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* =========================
+   TÍTULO EDITÁVEL
+========================= */
+.task-title {
+  outline: none;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.task-title:focus {
+  background: var(--surface-2);
+}
+
+/* =========================
+   TAREFA CONCLUÍDA
+========================= */
+.task.completed .task-title {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+/* =========================
+   PRIORIDADE (COR LATERAL)
+========================= */
+.task[data-priority="low"] {
+  border-left-color: #4caf50;
+}
+
+.task[data-priority="medium"] {
+  border-left-color: #ffb300;
+}
+
+.task[data-priority="high"] {
+  border-left-color: #ff4d67;
+}
+
+/* =========================
+   INFORMAÇÕES EXTRAS
+========================= */
+.task-meta {
+  font-size: 12px;
+  opacity: 0.7;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* =========================
+   TAGS
+========================= */
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.tag {
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+/* =========================
+   BOTÕES
+========================= */
+.delete {
+  background: var(--danger);
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+.edit {
+  background: #4d8bff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+  margin-left: 5px;
+}
+
+/* =========================
+   SELECT DE PRIORIDADE
+========================= */
+select {
+  background: var(--surface-2);
+  border: none;
+  color: white;
+  padding: 5px;
+  border-radius: 5px;
+}
+
+/* Foco geral */
+select:focus,
+input:focus,
+#searchInput:focus {
+  outline: 2px solid var(--primary);
+}
+
+/* =========================
+   ATRASADAS
+========================= */
+.task.overdue {
+  border-left-color: #ff2f55 !important;
+}
+
+/* =========================
+   MODAL
+========================= */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: var(--radius);
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-content input {
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: var(--surface-2);
+  color: white;
+}
+
+/* =========================
+   AÇÕES DO MODAL
+========================= */
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.modal-actions button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cancel {
+  background: #444;
+  color: white;
+}
+
+.save {
+  background: var(--primary);
+  color: white;
+}
+
+/* =========================
+   CONTADOR
+========================= */
+#taskCounter {
+  margin-top: 10px;
+  color: var(--text-muted);
+}
+
+/* =========================
+   ANIMAÇÃO DE ADIÇÃO
+========================= */
+body.adding-task .task:first-child {
+  animation: fadeIn .25s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================
+   AÇÕES EM MASSA
+========================= */
+.bulk-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.action-btn {
+  background: var(--surface-2);
+  border: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.action-btn:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.action-btn.danger:hover {
+  background: rgba(255, 77, 103, 0.15);
+  color: var(--danger);
+}
+
+/* =========================
+   PROGRESSO
+========================= */
+.progress-container {
+  margin-bottom: 20px;
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#progressFill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), #4d8bff);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+/* =========================
+   QUICK ADD INPUT
+========================= */
+#quickAddInput {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  background: var(--surface-2);
+  color: white;
+}
+
+.task-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.task-meta span {
+  font-size: 12px;
+}

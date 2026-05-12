@@ -1,0 +1,206 @@
+:root {
+  --bg: #121212;
+  --surface: #1e1e1e;
+  --surface2: #2a2a2a;
+
+  --text: #fff;
+  --muted: #aaa;
+
+  --primary: #7d5cff;
+  --danger: #ff4d67;
+  --ok: #4caf50;
+  --warn: #ffb300;
+
+  --radius: 14px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+/* FORM */
+.task-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.task-form input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  border: none;
+  background: var(--surface2);
+  color: white;
+}
+
+.task-form button {
+  background: var(--primary);
+  border: none;
+  padding: 10px 14px;
+  color: white;
+  border-radius: 10px;
+}
+
+/* FILTER */
+.filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.filters button {
+  background: var(--surface2);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.filters .active {
+  background: var(--primary);
+  color: white;
+}
+
+/* TASK */
+.task {
+  background: var(--surface);
+  padding: 14px;
+  border-radius: var(--radius);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+
+  border-left: 4px solid transparent;
+  gap: 10px;
+}
+
+.task-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+
+.text-block {
+  display: flex;
+  flex-direction: column;
+  max-width: 350px;
+  min-width: 0;
+}
+
+.title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* PRIORIDADE */
+.high { background: var(--danger); }
+.medium { background: var(--warn); }
+.low { background: var(--ok); }
+
+.badge {
+  font-size: 12px;
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+/* OVERDUE */
+.overdue {
+  border-left-color: red;
+}
+
+/* BUTTONS */
+.delete {
+  background: var(--danger);
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+}
+
+.edit {
+  background: #4d8bff;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: white;
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hidden { display: none; }
+
+.modal-content {
+  background: var(--surface);
+  padding: 20px;
+  border-radius: var(--radius);
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-content input,
+.modal-content select {
+  padding: 8px;
+  border-radius: 8px;
+  border: none;
+  background: var(--surface2);
+  color: white;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.cancel {
+  background: #444;
+  color: white;
+  border: none;
+  padding: 8px;
+  border-radius: 8px;
+}
+
+.save {
+  background: var(--primary);
+  border: none;
+  padding: 8px;
+  color: white;
+  border-radius: 8px;
+}

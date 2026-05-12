@@ -1,0 +1,74 @@
+# Rotinas — Task Manager
+
+Sistema simples de gerenciamento de tarefas desenvolvido para uso pessoal no contexto de trabalho. 
+O objetivo do projeto é organizar rotinas diárias, acompanhar demandas e melhorar o controle de atividades.
+
+---
+
+## Objetivo
+
+Este sistema foi criado para auxiliar no acompanhamento de tarefas profissionais, permitindo:
+
+- Organização de rotinas diárias
+- Controle de demandas e prazos
+- Priorização de atividades
+- Acompanhamento de progresso
+- Registro de informações complementares (tags, responsáveis e datas)
+
+---
+
+## Funcionalidades
+
+### Gestão de tarefas
+- Criação rápida de tarefas
+- Edição de título em linha
+- Exclusão de tarefas
+- Marcação de conclusão
+- Definição de prioridade (baixa, média, alta)
+- Registro de responsável e prazo
+- Sistema de tags
+
+### Organização e visualização
+- Filtros por status (todas, pendentes e concluídas)
+- Busca por título e tags
+- Ordenação automática por status
+- Drag and drop para reorganização manual
+
+### Acompanhamento
+- Barra de progresso baseada em tarefas concluídas
+- Contador de tarefas ativas
+- Destaque visual para tarefas vencidas
+
+### Interface e experiência
+- Interface responsiva e escura
+- Animações suaves (FLIP)
+- Atualização dinâmica sem recarregar a página
+
+---
+
+## Atalhos de teclado
+
+| Atalho | Ação |
+|--------|------|
+| Ctrl + Enter | Adicionar nova tarefa |
+| Ctrl + A | Marcar todas como concluídas |
+| Ctrl + D | Desmarcar todas |
+| Ctrl + Backspace | Remover tarefas concluídas |
+| Ctrl + F | Focar na busca |
+
+---
+
+## Estrutura da tarefa
+
+Cada tarefa possui a seguinte estrutura:
+
+```json
+{
+  "id": "identificador único",
+  "title": "descrição da tarefa",
+  "completed": false,
+  "priority": "low | medium | high",
+  "requester": "responsável pela solicitação",
+  "deadline": "data limite",
+  "tags": ["exemplo", "bi", "relatorio"]
+}

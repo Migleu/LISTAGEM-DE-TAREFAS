@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestor de Demandas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <header class="header">
+    <h1>📋 Gestor de Demandas</h1>
+  </header>
+
+  <div class="task-form">
+    <input id="taskInput" placeholder="Nova demanda...">
+    <button onclick="addTask()">Adicionar</button>
+  </div>
+
+  <div class="filters">
+    <button class="active" data-filter="all" onclick="setFilter('all')">Todas</button>
+    <button data-filter="active" onclick="setFilter('active')">Pendentes</button>
+    <button data-filter="done" onclick="setFilter('done')">Concluídas</button>
+  </div>
+
+  <div id="taskList" class="task-list"></div>
+
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+
+    <h2>Editar demanda</h2>
+
+    <label>Título</label>
+    <input id="editTitle">
+
+    <label>Solicitante</label>
+    <input id="editRequester">
+
+    <label>Prazo</label>
+    <input id="editDeadline" type="date">
+
+    <label>Prioridade</label>
+    <select id="editPriority">
+      <option value="low">Baixa</option>
+      <option value="medium">Média</option>
+      <option value="high">Alta</option>
+    </select>
+
+    <div class="modal-actions">
+      <button class="cancel" onclick="closeModal()">Cancelar</button>
+      <button class="save" onclick="saveEdit()">Salvar</button>
+    </div>
+
+  </div>
+</div>
+
+<script src="main.js"></script>
+</body>
+</html>

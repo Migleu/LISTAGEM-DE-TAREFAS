@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Rotinas</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="container">
+    
+    <!-- =========================
+         HEADER / TÍTULO / PROGRESSO
+    ========================== -->
+    <div class="welcome-card">
+
+      <h1>☠️ Rotinas ☠️</h1>
+
+      <p id="taskCounter"></p>
+
+      <!-- BARRA DE PROGRESSO -->
+      <div class="progress-container">
+
+        <div class="progress-info">
+          <span id="progressText">0% concluído</span>
+        </div>
+
+        <div class="progress-bar">
+          <div id="progressFill"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- =========================
+         INPUT DE NOVA TAREFA
+    ========================== -->
+    <div class="task-form">
+      <input id="taskInput" type="text" placeholder="Digite uma tarefa...">
+      <button onclick="addTask()">Adicionar</button>
+    </div>
+
+
+    <!-- =========================
+         BUSCA
+    ========================== -->
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Buscar tarefas...">
+    </div>
+
+
+    <!-- =========================
+         AÇÕES EM MASSA
+    ========================== -->
+    <div class="bulk-actions">
+
+      <button onclick="uncheckAll()" class="action-btn">
+        Desmarcar todas
+      </button>
+
+      <button onclick="checkAll()" class="action-btn">
+        Marcar todas
+      </button>
+
+      <button onclick="clearCompleted()" class="action-btn danger">
+        Limpar concluídas
+      </button>
+
+    </div>
+
+
+    <!-- =========================
+         FILTROS
+    ========================== -->
+    <div class="filters">
+
+      <button class="active" data-filter="all" onclick="setFilter('all')">
+        Todas
+      </button>
+
+      <button data-filter="active" onclick="setFilter('active')">
+        Pendentes
+      </button>
+
+      <button data-filter="done" onclick="setFilter('done')">
+        Concluídas
+      </button>
+
+    </div>
+
+
+    <!-- =========================
+         LISTA DE TAREFAS
+    ========================== -->
+    <div id="taskList" class="task-list"></div>
+
+  </div>
+
+
+  <!-- =========================
+       MODAL DE EDIÇÃO
+  ========================== -->
+  <div id="modal" class="modal hidden">
+
+    <div class="modal-content">
+
+      <h2>Editar demanda</h2>
+
+      <label>Solicitado por</label>
+      <input id="editRequester" type="text" placeholder="Nome de quem solicitou">
+
+      <label>Prazo</label>
+      <input id="editDeadline" type="time">
+
+      <label>Tags</label>
+      <input id="editTags" type="text" placeholder="frontend, urgente">
+
+      <div class="modal-actions">
+
+        <button onclick="closeModal()" class="cancel">
+          Cancelar
+        </button>
+
+        <button onclick="saveEdit()" class="save">
+          Salvar
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  
+<!-- QUICK ADD MODAL -->
+<div id="quickAddModal" class="modal hidden">
+
+  <div class="modal-content">
+
+    <h2>Nova tarefa</h2>
+
+    <input
+      id="quickAddInput"
+      type="text"
+      placeholder="Digite o nome da tarefa..."
+      autocomplete="off"
+    />
+
+    <div class="modal-actions">
+      <button onclick="closeQuickAdd()" class="cancel">Cancelar</button>
+      <button onclick="confirmQuickAdd()" class="save">Adicionar</button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- MODAL DE CONFIRMAÇÃO -->
+<div id="confirmModal" class="modal hidden">
+
+  <div class="modal-content">
+
+    <h2>Confirmação</h2>
+
+    <p id="confirmMessage">
+      Deseja continuar?
+    </p>
+
+    <div class="modal-actions">
+
+      <button
+        onclick="closeConfirmModal()"
+        class="cancel"
+      >
+        Cancelar
+      </button>
+
+      <button
+        onclick="confirmModalAction()"
+        class="save"
+      >
+        Confirmar
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <script src="main.js"></script>
+</body>
+</html>
