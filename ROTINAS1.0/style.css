@@ -122,6 +122,8 @@ body {
   color: white;
 }
 
+
+
 /* =========================
    LISTA DE TAREFAS
 ========================= */
@@ -158,7 +160,7 @@ body {
 }
 
 /* Entrada da tarefa */
-@keyframes fade {
+/* @keyframes fade {
   from {
     opacity: 0;
     transform: translateY(5px);
@@ -168,7 +170,7 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
-}
+} */
 
 /* =========================
    TAREFA SELECIONADA
@@ -233,6 +235,21 @@ body {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+/* =========================
+   PRIORIDADE
+========================= */
+
+#editPriority {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px;
+}
+
+#editPriority:hover {
+  cursor: pointer;
 }
 
 /* =========================
@@ -312,9 +329,6 @@ input:focus,
   align-items: center;
 }
 
-.hidden {
-  display: none;
-}
 
 .modal-content {
   background: var(--surface);
@@ -470,3 +484,94 @@ body.adding-task .task:first-child {
 .task-meta span {
   font-size: 12px;
 }
+
+.repeat-config {
+  margin-top: 14px;
+}
+
+.repeat-title {
+  font-size: 13px;
+  color: #bbb;
+  margin-bottom: 8px;
+  display: block;
+}
+
+/* cards de rádio */
+.repeat-options {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.radio-card {
+  flex: 1;
+  cursor: pointer;
+}
+
+.radio-card input {
+  display: none;
+}
+
+.radio-card span {
+  display: block;
+  padding: 12px;
+  border-radius: 12px;
+  background: #2b2b2b;
+  color: #aaa;
+  text-align: center;
+  transition: 0.2s;
+  border: 1px solid transparent;
+}
+
+.radio-card input:checked + span {
+  background: #6c5ce7;
+  color: white;
+  border-color: #8a7dff;
+  transform: scale(1.02);
+}
+
+/* dias da semana */
+.days-box {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  animation: fadeIn 0.2s ease;
+}
+
+.days-box button {
+  flex: 1;
+  min-width: 38px;
+  padding: 8px 0;
+  border-radius: 10px;
+  border: none;
+  background: #2b2b2b;
+  color: #aaa;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 12px;
+}
+
+.days-box button:hover {
+  background: #3a3a3a;
+}
+
+.days-box button.active {
+  background: #6c5ce7;
+  color: white;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

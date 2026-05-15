@@ -87,10 +87,15 @@
       <button data-filter="active" onclick="setFilter('active')">
         Pendentes
       </button>
+      
 
       <button data-filter="done" onclick="setFilter('done')">
         Concluídas
       </button>
+
+      <button data-filter="db" onclick="setFilter('db')">
+  Banco de dados
+</button>
 
     </div>
 
@@ -116,11 +121,53 @@
       <input id="editRequester" type="text" placeholder="Nome de quem solicitou">
 
       <label>Prazo</label>
-      <input id="editDeadline" type="time">
+      <input id="editDate" type="date">
+      <input id="editTime" type="time">
 
-      <label>Tags</label>
-      <input id="editTags" type="text" placeholder="frontend, urgente">
+      <label>Prioridade</label>
+      <select id="editPriority">
+  <option value="low">Baixa</option>
+  <option value="medium">Média</option>
+  <option value="high">Alta</option>
+</select>
 
+    <label>Tags</label>
+    <input id="editTags" type="text" placeholder="frontend, urgente">
+
+
+<div class="repeat-config">
+
+  <label class="repeat-title">Repetição</label>
+
+  <div class="repeat-options">
+
+    <label class="radio-card">
+      <input type="radio" name="repeatType" id="repeatDailyRadio" checked>
+      <span>📆 Diário</span>
+    </label>
+
+    <label class="radio-card">
+      <input type="radio" name="repeatType" id="repeatCustomRadio">
+      <span>📅 Escolher dias</span>
+    </label>
+
+  </div>
+
+  <!-- dias da semana -->
+  <div id="repeatDaysBox" class="days-box hidden">
+
+    <button type="button" data-day="0">Dom</button>
+    <button type="button" data-day="1">Seg</button>
+    <button type="button" data-day="2">Ter</button>
+    <button type="button" data-day="3">Qua</button>
+    <button type="button" data-day="4">Qui</button>
+    <button type="button" data-day="5">Sex</button>
+    <button type="button" data-day="6">Sáb</button>
+
+  </div>
+
+</div>
+      
       <div class="modal-actions">
 
         <button onclick="closeModal()" class="cancel">
@@ -137,6 +184,7 @@
 
   </div>
 
+  </div>
 
   
 <!-- QUICK ADD MODAL -->

@@ -2,6 +2,34 @@
     ESTADO GLOBAL (MEMÓRIA DO SISTEMA)
 ========================================================= */
 
+const repeatDailyRadio = document.getElementById("repeatDailyRadio");
+const repeatCustomRadio = document.getElementById("repeatCustomRadio");
+const repeatDaysBox = document.getElementById("repeatDaysBox");
+
+/* mostra/oculta dias */
+function updateRepeatUI() {
+  if (repeatCustomRadio.checked) {
+    repeatDaysBox.classList.remove("hidden");
+  } else {
+    repeatDaysBox.classList.add("hidden");
+
+    document.querySelectorAll("#repeatDaysBox button")
+      .forEach(b => b.classList.remove("active"));
+  }
+}
+
+/* eventos radio */
+repeatDailyRadio.addEventListener("change", updateRepeatUI);
+repeatCustomRadio.addEventListener("change", updateRepeatUI);
+
+/* toggle dias */
+document.querySelectorAll("#repeatDaysBox button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    btn.classList.toggle("active");
+  });
+});
+
+
 let selectedTaskId = null;   // tarefa selecionada na UI
 let editingTask = null;      // tarefa em edição no modal
 
@@ -17,7 +45,7 @@ let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 tasks = tasks.map(task => ({
   ...task,
   notified: task.notified || {
-    warning: false,
+    soon: false,
     due: false,
     overdue: false
   }
@@ -53,8 +81,12 @@ function addTask() {
   completed: false,
   priority: "medium",
   requester: "",
-  deadline: "",
+  date: "",
+  time: "",
   tags: [],
+
+  repeatDaily: false,
+  repeatDays: [],
 
   /* =========================================================
      CONTROLE DE NOTIFICAÇÃO (EVITA SPAM)
@@ -101,7 +133,9 @@ function setFilter(value) {
     btn.classList.remove("active");
   });
 
-  document.querySelector(`[data-filter="${value}"]`)?.classList.add("active");
+  document
+    .querySelector(`[data-filter="${value}"]`)
+    ?.classList.add("active");
 
   render();
 }
@@ -180,6 +214,13 @@ function toggleTask(id) {
   capturePositions();
 
   task.completed = !task.completed;
+
+/* recorrente salva data */
+if (task.completed) {
+
+  task.completedAt =
+    new Date().toDateString();
+}
 
   save();
 
@@ -350,21 +391,6 @@ function updatePriority(id, value) {
 }
 
 
-/* =========================================================
-    DELETE (REMOVER TAREFA)
-========================================================= */
-
-function deleteTask(id) {
-
-  /* salva id temporariamente */
-  selectedTaskId = id;
-
-  /* abre modal personalizado */
-  document
-    .getElementById("confirmModal")
-    .classList.remove("hidden");
-}
-
 /* confirma exclusão */
 /* =========================================================
     EXCLUIR TAREFA
@@ -401,15 +427,7 @@ function deleteTask(id) {
   );
 }
 
-/* fecha modal */
-function closeConfirmModal() {
 
-  selectedTaskId = null;
-
-  document
-    .getElementById("confirmModal")
-    .classList.add("hidden");
-}
 
 
 /* =========================================================
@@ -433,10 +451,37 @@ function updateTitle(id, value) {
     RENDER (RECONSTRUIR INTERFACE)
 ========================================================= */
 
+function shouldTaskAppearToday(task) {
+
+  /* diária */
+  if (task.repeatDaily)
+    return true;
+
+  /* sem repetição */
+  if (
+    !task.repeatDays ||
+    task.repeatDays.length === 0
+  ) {
+    return true;
+  }
+
+  const today =
+    new Date().getDay();
+
+  return task.repeatDays.includes(today);
+}
+
 function render() {
+
   taskList.innerHTML = "";
 
   const filtered = tasks.filter(t => {
+
+    // ⭐ NOVO: modo banco de dados ignora tudo
+    if (filter !== "db") {
+      if (!shouldTaskAppearToday(t)) return false;
+    }
+
     const matchSearch =
       t.title.toLowerCase().includes(search) ||
       (t.tags || []).some(tag => tag.includes(search));
@@ -466,41 +511,17 @@ function render() {
    VERIFICA SE O HORÁRIO JÁ PASSOU
 ========================================================= */
 
-const now = new Date();
+const diff = getDiffMinutes(task);
 
-const deadline = task.deadline ? new Date(task.deadline) : null;
+if (diff !== null) {
 
-let diffMinutes = null;
-
-if (deadline) {
-  diffMinutes = Math.floor((deadline - now) / 60000);
-
-  task.priorityLevel = {
-    label:
-      diffMinutes < 0 ? "crítica" :
-      diffMinutes <= 30 ? "alta" :
-      diffMinutes <= 120 ? "média" : "baixa",
-
-    color:
-      diffMinutes < 0 ? "#ff2f55" :
-      diffMinutes <= 30 ? "#ff4d67" :
-      diffMinutes <= 120 ? "#ffb300" : "#4caf50"
-  };
+  task.priorityLevel =
+    computePriority(diff);
 }
 
-const currentTime =
-  now.getHours().toString().padStart(2, "0") +
-  ":" +
-  now.getMinutes().toString().padStart(2, "0");
-
-/*
-  Exemplo:
-  currentTime = "14:35"
-*/
-
 if (
-  task.deadline &&
-  task.deadline < currentTime &&
+  diff !== null &&
+  diff < 0 &&
   !task.completed
 ) {
 
@@ -508,17 +529,18 @@ if (
   el.classList.add("overdue");
 
   /* muda prioridade automaticamente */
- 
+  task.priority = "high";
 
   /* atualiza cor da task */
-  el.dataset.priority = "high";
-
-  save();
+  el.classList.add(`priority-${task.priority}`);
 }
 
     /* ===== LADO ESQUERDO ===== */
     const left = document.createElement("div");
     left.className = "task-left";
+
+    const content = document.createElement("div");
+content.className = "task-content";
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
@@ -535,42 +557,79 @@ if (
 meta.className = "task-meta";
 
 /* base do meta */
-meta.innerHTML = `
-  ${task.requester ? `👤 ${task.requester}` : ""}
-  ${task.deadline ? `⏰ ${task.deadline}` : ""}
-`;
+if (task.requester) {
+
+  const requester = document.createElement("span");
+
+  requester.textContent =
+    `👤 ${task.requester}`;
+
+  meta.appendChild(requester);
+}
+
+if (task.date || task.time) {
+
+  const info =
+    document.createElement("span");
+
+  let text = "";
+
+  /* DATA */
+  if (task.date) {
+
+    const d =
+      new Date(task.date);
+
+    text +=
+      `📅 ${d.toLocaleDateString("pt-BR")}`;
+  }
+
+  /* HORA */
+  if (task.time) {
+
+    if (text)
+      text += " ";
+
+    text += `🕒 ${task.time}`;
+  }
+
+  info.textContent = text;
+
+  meta.appendChild(info);
+}
 
 /* adiciona prioridade inteligente */
 if (task.priorityLevel) {
-  meta.innerHTML += `
-    <span style="
-      color:${task.priorityLevel.color};
-      font-weight:600;
-      margin-left:6px;
-    ">
-      ${task.priorityLevel.label}
-    </span>
-  `;
+
+  const priorityInfo = document.createElement("span");
+
+  priorityInfo.style.color =
+    task.priorityLevel.color;
+
+  priorityInfo.style.fontWeight = "600";
+
+  priorityInfo.style.marginLeft = "6px";
+
+  priorityInfo.textContent =
+    task.priorityLevel.label;
+
+  meta.appendChild(priorityInfo);
 }
 
     const tags = document.createElement("div");
     tags.className = "tags";
-    tags.innerHTML = (task.tags || [])
-      .map(t => `<span class="tag">#${t}</span>`)
-      .join("");
+    (task.tags || []).forEach(t => {
 
-    const priority = document.createElement("select");
+  const tag = document.createElement("span");
 
-const autoLabel = task.priorityLevel?.label;
+  tag.className = "tag";
 
-priority.innerHTML = `
-  <option value="low">Baixa</option>
-  <option value="medium">Média</option>
-  <option value="high">Alta</option>
-`;
+  tag.textContent = `#${t}`;
 
-priority.value = task.priority || "medium";
-priority.onchange = () => updatePriority(task.id, priority.value);
+  tags.appendChild(tag);
+
+});
+
 
     /* ===== BOTÕES ===== */
     const del = document.createElement("button");
@@ -590,13 +649,15 @@ priority.onchange = () => updatePriority(task.id, priority.value);
     left.appendChild(title);
     left.appendChild(meta);
     left.appendChild(tags);
-    left.appendChild(priority);
 
     el.appendChild(left);
     el.appendChild(edit);
     el.appendChild(del);
+  el.appendChild(content);
 
-    taskList.appendChild(el);
+
+
+taskList.appendChild(el);
   });
 
   initDrag();
@@ -609,6 +670,8 @@ priority.onchange = () => updatePriority(task.id, priority.value);
 ========================================================= */
 
 function initDrag() {
+
+  if (filter !== "all") return;
   document.querySelectorAll(".task").forEach(item => {
 
     item.addEventListener("dragstart", () => {
@@ -684,26 +747,36 @@ function updateProgress() {
 function openModal(taskId) {
 
   const task = tasks.find(t => t.id === taskId);
-
   if (!task) return;
 
   editingTask = task;
 
+  const priorityInput = document.getElementById("editPriority");
   const requesterInput = document.getElementById("editRequester");
-  const deadlineInput = document.getElementById("editDeadline");
+  const dateInput = document.getElementById("editDate");
+  const timeInput = document.getElementById("editTime");
   const tagsInput = document.getElementById("editTags");
 
-  if (requesterInput) {
-    requesterInput.value = task.requester || "";
-  }
+  // preenchimento básico
+  if (priorityInput) priorityInput.value = task.priority || "medium";
+  if (requesterInput) requesterInput.value = task.requester || "";
+  if (dateInput) dateInput.value = task.date || "";
+  if (timeInput) timeInput.value = task.time || "";
+  if (tagsInput) tagsInput.value = (task.tags || []).join(", ");
 
-  if (deadlineInput) {
-    deadlineInput.value = task.deadline || "";
-  }
+  // 🔥 REPETIÇÃO NOVA
+  repeatDailyRadio.checked = task.repeatDaily === true;
+  repeatCustomRadio.checked = !task.repeatDaily;
 
-  if (tagsInput) {
-    tagsInput.value = (task.tags || []).join(", ");
-  }
+  updateRepeatUI();
+
+  document.querySelectorAll("#repeatDaysBox button").forEach(btn => {
+    const day = Number(btn.dataset.day);
+    btn.classList.toggle(
+      "active",
+      (task.repeatDays || []).includes(day)
+    );
+  });
 
   document.getElementById("modal").classList.remove("hidden");
 }
@@ -720,14 +793,33 @@ function saveEdit() {
   editingTask.requester =
     document.getElementById("editRequester").value;
 
-  editingTask.deadline =
-    document.getElementById("editDeadline").value;
+ editingTask.date =
+  document.getElementById("editDate").value;
+
+editingTask.time =
+  document.getElementById("editTime").value;
+
+  const priorityInput =
+  document.getElementById("editPriority");
+
+if (priorityInput) {
+  editingTask.priority =
+    priorityInput.value;
+}
+
 
   editingTask.tags =
     document.getElementById("editTags").value
       .split(",")
       .map(t => t.trim())
       .filter(Boolean);
+
+
+editingTask.repeatDaily = repeatDailyRadio.checked;
+
+editingTask.repeatDays =
+  [...document.querySelectorAll("#repeatDaysBox button.active")]
+    .map(btn => Number(btn.dataset.day));
 
   save();
   render();
@@ -966,7 +1058,10 @@ async function notify(task, message) {
 
     registration.showNotification(message, {
 
-      body: `${task.title}\nHorário: ${task.deadline}`,
+      body:
+`${task.title}
+Data: ${task.date}
+Hora: ${task.time}`,
 
       icon: "icon.png",
 
@@ -993,24 +1088,39 @@ async function notify(task, message) {
 /* =========================================================
    CALCULA DIFERENÇA EM MINUTOS
 ========================================================= */
-
 function getDiffMinutes(task) {
 
-  if (!task.deadline) return null;
-
-  if (!task.deadline.includes(":")) return null;
-
-  const [h, m] = task.deadline.split(":").map(Number);
-
-  if (isNaN(h) || isNaN(m)) return null;
+  /* sem hora */
+  if (!task.time)
+    return null;
 
   const now = new Date();
 
-  const deadline = new Date();
+  let deadline;
 
-  deadline.setHours(h, m, 0, 0);
+  /* DATA + HORA */
+  if (task.date) {
 
-  return Math.floor((deadline - now) / 60000);
+    deadline =
+      new Date(`${task.date}T${task.time}`);
+
+  } else {
+
+    /* só hora = hoje */
+    const [h, m] =
+      task.time.split(":").map(Number);
+
+    deadline = new Date();
+
+    deadline.setHours(h, m, 0, 0);
+  }
+
+  if (isNaN(deadline.getTime()))
+    return null;
+
+  return Math.floor(
+    (deadline - now) / 60000
+  );
 }
 
 
@@ -1141,6 +1251,40 @@ function checkTaskDeadlines() {
 /* =========================================================
    INICIALIZAÇÃO
 ========================================================= */
+function resetRecurringTasks() {
+
+  const today =
+    new Date().toDateString();
+
+  tasks.forEach(task => {
+
+    const isRecurring =
+      task.repeatDaily ||
+      (
+        task.repeatDays &&
+        task.repeatDays.length > 0
+      );
+
+    if (!isRecurring)
+      return;
+
+    if (task.lastReset === today)
+      return;
+
+    task.completed = false;
+
+    task.notified = {
+      soon: false,
+      due: false,
+      overdue: false
+    };
+
+    task.lastReset = today;
+  });
+
+  save();
+}
+
 
 async function initNotifications() {
 
@@ -1155,7 +1299,9 @@ async function initNotifications() {
   console.log("Sistema iniciado");
 
   /* roda imediatamente */
-  checkTaskDeadlines();
+  resetRecurringTasks();
+
+checkTaskDeadlines();
 
   /* verifica a cada minuto */
   setInterval(checkTaskDeadlines, 60000);
